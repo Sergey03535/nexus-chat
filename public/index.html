@@ -1,0 +1,174 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><title>Nexus</title><style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
+body{height:100vh;background:#090d16;color:#fff;display:flex;padding:16px;gap:14px}
+.p{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:18px;display:flex;flex-direction:column;padding:16px}
+.btn{background:#6366f1;border:none;color:#fff;padding:7px 12px;border-radius:10px;cursor:pointer;font-weight:700;font-size:12px}
+.btn2{background:rgba(255,255,255,.12);border:none;color:#fff;padding:7px 12px;border-radius:10px;cursor:pointer;font-size:12px}
+input{background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:8px;color:#fff;outline:none}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;z-index:99}
+.modal.open{display:flex}
+.box{width:370px;background:#15192e;border:1px solid #6366f1;border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.srv{width:46px;height:46px;border-radius:50%;background:#6366f1;border:none;color:#fff;font-weight:700;cursor:pointer;margin-bottom:8px;overflow:hidden;padding:0;display:flex;align-items:center;justify-content:center}
+.srv img,.av img{width:100%;height:100%;object-fit:cover}
+.av{width:38px;height:38px;border-radius:50%;background:#6366f1;display:flex;align-items:center;justify-content:center;font-weight:700;cursor:pointer;overflow:hidden;flex-shrink:0;border:2px dashed rgba(255,255,255,.35)}
+.ch{padding:8px 12px;border-radius:10px;cursor:pointer;margin-top:6px;background:rgba(255,255,255,.05);display:flex;justify-content:space-between}
+.ch.act{background:#6366f1}
+.msg{display:flex;gap:8px;margin-bottom:10px;align-items:flex-end}
+.bub{background:rgba(255,255,255,.08);padding:8px 12px;border-radius:14px;max-width:75%}
+.u-row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;background:rgba(255,255,255,.04);padding:6px 8px;border-radius:10px;font-size:13px}
+</style></head><body>
+<div class="p" style="width:78px;align-items:center"><button class="srv" id="addS">+</button><button class="srv" style="background:#334155" id="joinS">🔗</button><div id="sList"></div></div>
+<div class="p" style="width:240px;justify-content:space-between">
+  <div>
+    <div style="display:flex;justify-content:space-between;align-items:center"><b id="sTitle">Нет сервера</b><div style="display:flex;gap:4px"><button class="btn2" id="editS" style="display:none">⚙</button><button class="btn2" id="lBtn">EN</button></div></div>
+    <button class="btn2" id="invB" style="display:none;width:100%;margin-top:10px">📋 Ссылка</button>
+    <button class="btn2" id="addC" style="display:none;width:100%;margin-top:6px">+ Канал</button>
+    <div id="cList"></div>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.3);padding:8px;border-radius:12px">
+    <div class="av" id="avBtn" title="Нажми для фото">U</div>
+    <input type="file" id="avIn" accept="image/*" style="display:none">
+    <div style="width:100%"><div style="font-size:10px;color:#94a3b8">НИК (EN) + ФОТО:</div><input id="nick" style="width:100%;border:none;background:transparent;padding:2px 0;font-weight:700"></div>
+  </div>
+</div>
+<div class="p" style="flex:1">
+  <div id="wel" style="margin:auto;text-align:center;display:flex;flex-direction:column;gap:12px"><h2>Nexus Chat</h2><div style="display:flex;gap:10px"><button class="btn" id="wAdd">+ Создать сервер</button><button class="btn2" id="wJoin">🔗 Войти по ссылке</button></div></div>
+  <div id="chat" style="display:none;flex-direction:column;height:100%">
+    <div style="padding-bottom:10px;border-bottom:1px solid #333;display:flex;justify-content:space-between"><b id="cTitle"># general</b><span id="lSt" style="color:#67e8f9;font-size:12px">RU</span></div>
+    <div id="msgs" style="flex:1;overflow-y:auto;padding:12px 0"></div>
+    <form id="f" style="display:flex;gap:8px"><input id="mIn" style="flex:1"><button class="btn">Отправить</button></form>
+  </div>
+</div>
+<div class="p" style="width:270px;overflow-y:auto">
+  <b>Друзья и сеть</b>
+  <div style="display:flex;gap:6px;margin-top:10px"><input id="fIn" placeholder="Ник друга..." style="flex:1"><button class="btn" id="fAdd">+</button></div>
+  <div id="reqs"></div>
+  <div style="font-size:11px;color:#94a3b8;margin-top:12px">МОИ ДРУЗЬЯ</div><div id="fList"></div>
+  <div style="font-size:11px;color:#94a3b8;margin-top:12px">ВСЕ В СЕТИ</div><div id="uList"></div>
+</div>
+<div class="modal" id="mod"><div class="box"><b id="mT"></b><input id="mI"><div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn2" id="mNo">Отмена</button><button class="btn" id="mOk">ОК</button></div></div></div>
+<div class="modal" id="sMod"><div class="box"><b>Настройки сервера</b><div style="display:flex;align-items:center;gap:10px"><div class="av" id="sAv" style="width:50px;height:50px">S</div><input type="file" id="sAvIn" accept="image/*" style="display:none"><input id="sNameIn" style="flex:1"></div><div style="display:flex;justify-content:space-between"><button class="btn" style="background:#ef4444" id="delS">Удалить</button><div style="display:flex;gap:6px"><button class="btn2" id="sNo">Отмена</button><button class="btn" id="sOk">Сохранить</button></div></div></div></div>
+<audio id="remA" autoplay></audio><script src="/socket.io/socket.io.js"></script><script>
+const s=io(),g=id=>document.getElementById(id);
+let lang='ru',srvs={},curS=null,curC=null,dmU=null,dms={},users=[],fr=JSON.parse(localStorage.getItem('fr')||'[]'),myAv=localStorage.getItem('nx_av')||'',tmpSIc='';
+g('nick').value=localStorage.getItem('nx_nick')||('User_'+Math.floor(100+Math.random()*900));
+function setAv(el,src,txt){el.innerHTML=src?'<img src="'+src+'">':(txt||'U').charAt(0).toUpperCase()}
+function zipImg(file,cb){const r=new FileReader();r.onload=e=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=96;c.height=96;c.getContext('2d').drawImage(im,0,0,96,96);cb(c.toDataURL('image/jpeg',0.75))};im.src=e.target.result};r.readAsDataURL(file)}
+setAv(g('avBtn'),myAv,g('nick').value);
+g('avBtn').onclick=()=>g('avIn').click();
+g('avIn').onchange=e=>{const f=e.target.files.item(0);if(f)zipImg(f,u=>{myAv=u;localStorage.setItem('nx_av',u);setAv(g('avBtn'),u,'');s.emit('set profile',{name:g('nick').value,avatar:myAv})})};
+g('nick').oninput=()=>{g('nick').value=g('nick').value.replace(/[^a-zA-Z0-9_]/g,'');localStorage.setItem('nx_nick',g('nick').value);setAv(g('avBtn'),myAv,g('nick').value);if(g('nick').value.length>=2)s.emit('set profile',{name:g('nick').value,avatar:myAv})};
+s.on('connect',()=>{s.emit('set profile',{name:g('nick').value,avatar:myAv});const inv=new URLSearchParams(location.search).get('invite');if(inv)s.emit('join server',inv)});
+function ask(title,val=''){return new Promise(r=>{g('mT').textContent=title;g('mI').value=val;g('mod').classList.add('open');g('mI').focus();g('mOk').onclick=()=>{g('mod').classList.remove('open');r(g('mI').value)};g('mNo').onclick=()=>{g('mod').classList.remove('open');r(null)}})}
+const mkS=async()=>{const n=await ask('Название сервера:');if(n&&n.trim())s.emit('create server',{name:n.trim()})};
+const jnS=async()=>{const l=await ask('Ссылка или код сервера:');if(l&&l.trim())s.emit('join server',l.trim())};
+g('addS').onclick=mkS;g('wAdd').onclick=mkS;g('joinS').onclick=jnS;g('wJoin').onclick=jnS;
+g('invB').onclick=()=>{const l=location.origin+'/?invite='+curS;navigator.clipboard.writeText(l);alert('Скопировано: '+l)};
+g('addC').onclick=async()=>{const n=await ask('Имя канала:');if(n&&n.trim())s.emit('create channel',{code:curS,channelName:n.trim()})};
+g('editS').onclick=()=>{const srv=srvs[curS];if(!srv)return;tmpSIc=srv.icon||'';g('sNameIn').value=srv.name;setAv(g('sAv'),tmpSIc,srv.name);g('sMod').classList.add('open')};
+g('sAv').onclick=()=>g('sAvIn').click();
+g('sAvIn').onchange=e=>{const f=e.target.files.item(0);if(f)zipImg(f,u=>{tmpSIc=u;setAv(g('sAv'),u,'')})};
+g('sNo').onclick=()=>g('sMod').classList.remove('open');
+g('sOk').onclick=()=>{s.emit('edit server',{code:curS,name:g('sNameIn').value,icon:tmpSIc});g('sMod').classList.remove('open')};
+g('delS').onclick=()=>{s.emit('delete server',curS);g('sMod').classList.remove('open')};
+s.on('server error',m=>alert(m));
+s.on('joined server',srv=>{srvs[srv.code]=srv;openS(srv.code)});
+s.on('server updated',srv=>{srvs[srv.code]=srv;if(curS===srv.code)openS(srv.code);else drawS()});
+s.on('server deleted',code=>{delete srvs[code];drawS();if(curS===code){curS=null;g('wel').style.display='flex';g('chat').style.display='none';g('invB').style.display='none';g('addC').style.display='none';g('editS').style.display='none';g('sTitle').textContent='Нет сервера'}});
+function drawS(){g('sList').innerHTML='';Object.values(srvs).forEach(x=>{const b=document.createElement('button');b.className='srv';setAv(b,x.icon,x.name);b.onclick=()=>openS(x.code);g('sList').appendChild(b)})}
+function openS(code){dmU=null;curS=code;const srv=srvs[code];if(!srv.channels.find(c=>c.id===curC))curC=srv.channels.at(0).id;g('wel').style.display='none';g('chat').style.display='flex';g('invB').style.display='block';g('addC').style.display='block';g('editS').style.display=srv.ownerId===s.id?'inline-block':'none';g('sTitle').textContent=srv.name;drawS();g('cList').innerHTML='';srv.channels.forEach(c=>{const d=document.createElement('div');d.className='ch'+(c.id===curC?' act':'');d.innerHTML='<span># '+c.name+'</span>';d.onclick=()=>{curC=c.id;g('msgs').innerHTML='';openS(code)};g('cList').appendChild(d);if(c.id===curC)g('cTitle').textContent='# '+c.name})}
+window.openDM=(id,name)=>{curS=null;dmU={id,name};g('wel').style.display='none';g('chat').style.display='flex';g('invB').style.display='none';g('addC').style.display='none';g('editS').style.display='none';g('sTitle').textContent='Личный чат';g('cTitle').textContent='💬 @'+name;g('msgs').innerHTML='';(dms[id]||[]).forEach(addM)};
+function addM(d){const m=document.createElement('div');m.className='msg';const av=document.createElement('div');av.className='av';av.style.width='30px';av.style.height='30px';setAv(av,d.avatar,d.user);const b=document.createElement('div');b.className='bub';b.innerHTML='<b>'+d.user+':</b> '+(lang==='ru'?d.textRu:d.textEn)+'<br><small style="opacity:.7">'+(lang==='ru'?d.textEn:d.textRu)+'</small>';m.append(av,b);g('msgs').appendChild(m);g('msgs').scrollTop=g('msgs').scrollHeight}
+g('lBtn').onclick=()=>{lang=lang==='ru'?'en':'ru';g('lBtn').textContent=lang==='ru'?'EN':'RU';g('lSt').textContent=lang.toUpperCase()};
+let pc, st, pid;
+g('f').onsubmit = e => {
+  e.preventDefault();
+  const txt = g('mIn').value.trim();
+  if (!txt) return;
+  if (dmU) s.emit('private message', { toId: dmU.id, text: txt });
+  else if (curS) s.emit('chat message', { serverCode: curS, code: curS, channel: curC, ch: curC, user: g('nick').value, text: txt });
+  g('mIn').value = '';
+};
+s.on('chat message', d => {
+  if ((d.serverCode || d.code) === curS && (d.channel || d.ch) === curC) addM(d);
+});
+s.on('private message', d => {
+  const id = d.fromId === s.id ? d.toId : d.fromId;
+  if (!dms[id]) dms[id] = [];
+  dms[id].push(d);
+  if (dmU && dmU.id === id) addM(d);
+  else if (d.fromId !== s.id) openDM(d.fromId, d.user);
+});
+g('fAdd').onclick = () => {
+  if (g('fIn').value.trim()) { s.emit('friend request', g('fIn').value); g('fIn').value = ''; }
+};
+s.on('friend status', d => alert(d.ok ? 'Запрос отправлен: ' + (d.targetName || d.name) : 'Пользователь не найден'));
+s.on('incoming friend request', ({ fromId, fromName }) => {
+  if (confirm('Запрос в друзья от ' + fromName)) {
+    if (!fr.includes(fromName)) { fr.push(fromName); localStorage.setItem('fr', JSON.stringify(fr)); }
+    s.emit('accept friend', { toId: fromId });
+    drawU();
+  }
+});
+s.on('friend accepted', ({ friendName, name }) => {
+  const fn = friendName || name;
+  if (!fr.includes(fn)) { fr.push(fn); localStorage.setItem('fr', JSON.stringify(fr)); }
+  alert(fn + ' теперь в друзьях!');
+  drawU();
+});
+s.on('users update', u => { users = u; drawU(); });
+
+function drawU() {
+  g('fList').innerHTML = ''; g('uList').innerHTML = '';
+  fr.forEach(n => {
+    const on = users.find(x => x.name === n);
+    const d = document.createElement('div'); d.className = 'u-row';
+    d.innerHTML = '<span>' + (on ? '🟢 ' : '⚪ ') + n + '</span><div>' +
+      (on ? '<button class="btn2" onclick="openDM(\'' + on.id + '\',\'' + n + '\')">💬</button> <button class="btn2" onclick="call(\'' + on.id + '\',\'' + n + '\')">📞</button> ' : '') +
+      '<button class="btn2" onclick="delF(\'' + n + '\')">✕</button></div>';
+    g('fList').appendChild(d);
+  });
+  users.forEach(x => {
+    const d = document.createElement('div'); d.className = 'u-row';
+    d.innerHTML = '<span>' + x.name + (x.id === s.id ? ' (Вы)' : '') + '</span>' +
+      (x.id !== s.id ? '<div><button class="btn" onclick="s.emit(\'friend request\',\'' + x.id + '\')">+</button> <button class="btn2" onclick="openDM(\'' + x.id + '\',\'' + x.name + '\')">💬</button> <button class="btn2" onclick="call(\'' + x.id + '\',\'' + x.name + '\')">📞</button></div>' : '');
+    g('uList').appendChild(d);
+  });
+}
+window.delF = n => { fr = fr.filter(x => x !== n); localStorage.setItem('fr', JSON.stringify(fr)); drawU(); };
+
+async function setupCall(id) {
+  pid = id;
+  st = await navigator.mediaDevices.getUserMedia({ audio: true });
+  pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:://google.com' }] });
+  st.getTracks().forEach(t => pc.addTrack(t, st));
+  pc.ontrack = e => { if (g('remA')) g('remA').srcObject = e.streams[0]; };
+  pc.onicecandidate = e => { if (e.candidate) s.emit('ice candidate', { to: id, candidate: e.candidate }); };
+}
+window.call = async (id, n) => {
+  try {
+    await setupCall(id);
+    const o = await pc.createOffer(); await pc.setLocalDescription(o);
+    s.emit('call user', { to: id, offer: o, callerName: g('nick').value });
+    if (g('cBan')) { g('cBan').style.display = 'flex'; g('cTxt').textContent = 'Звонок: ' + n; }
+  } catch (e) { alert('Разрешите микрофон'); }
+};
+s.on('incoming call', async ({ from, offer, callerName }) => {
+  if (!confirm('Входящий звонок от ' + callerName)) return;
+  await setupCall(from);
+  await pc.setRemoteDescription(offer);
+  const a = await pc.createAnswer(); await pc.setLocalDescription(a);
+  s.emit('answer call', { to: from, answer: a });
+  if (g('cBan')) { g('cBan').style.display = 'flex'; g('cTxt').textContent = 'Звонок: ' + callerName; }
+});
+s.on('call answered', async ({ answer }) => { if (pc) await pc.setRemoteDescription(answer); });
+s.on('ice candidate', async ({ candidate }) => { if (pc) await pc.addIceCandidate(candidate); });
+s.on('call ended', endC);
+function endC() {
+  if (g('cBan')) g('cBan').style.display = 'none';
+  if (st) st.getTracks().forEach(t => t.stop());
+  if (pc) pc.close();
+  pc = null; pid = null;
+}
+if (g('hBtn')) g('hBtn').onclick = () => { if (pid) s.emit('end call', { to: pid }); endC(); };
+</script></body></html>
